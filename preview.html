@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>استبيان احترافي</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      background: #f5f7fb;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .question {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #4a90e2;
+      box-shadow: 0 0 5px rgba(74,144,226,0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #357ac9;
+    }
+
+    .result {
+      margin-top: 15px;
+      padding: 12px;
+      background: #e9f7ef;
+      color: #2e7d32;
+      border-radius: 8px;
+      display: none;
+      text-align: center;
+    }
+
+    .saved-list {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .card {
+      background: #fafafa;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>📋 استبيان العملاء</h2>
+
+  <form id="surveyForm">
+
+    <div class="question">
+      <label>👤 الاسم</label>
+      <input type="text" id="name" required>
+    </div>
+
+    <div class="question">
+      <label>⭐ تقييم الخدمة</label>
+      <select id="rating">
+        <option value="ممتاز">ممتاز</option>
+        <option value="جيد">جيد</option>
+        <option value="ضعيف">ضعيف</option>
+      </select>
+    </div>
+
+    <div class="question">
+      <label>💬 ملاحظات</label>
+      <textarea id="suggestions" rows="3"></textarea>
+    </div>
+
+    <button type="submit">إرسال الاستبيان</button>
+
+  </form>
+
+  <div class="result" id="resultBox">
+    ✅ تم حفظ الإجابة بنجاح
+  </div>
+
+  <div class="saved-list">
+    <div id="list"></div>
+  </div>
+
+</div>
+
+<script>
+function loadData() {
+  let allData = JSON.parse(localStorage.getItem("surveyData")) || [];
+  let list = document.getElementById("list");
+
+  list.innerHTML = "";
+
+  allData.forEach((item, index) => {
+    list.innerHTML += `
+      <div class="card">
+        <b>${index + 1}. ${item.name}</b><br>
+        التقييم: ${item.rating} <br>
+        ملاحظات: ${item.suggestions || "-"}
+      </div>
+    `;
+  });
+}
+
+document.getElementById("surveyForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const data = {
+    name: document.getElementById("name").value,
+    rating: document.getElementById("rating").value,
+    suggestions: document.getElementById("suggestions").value
+  };
+
+  let allData = JSON.parse(localStorage.getItem("surveyData")) || [];
+  allData.push(data);
+  localStorage.setItem("surveyData", JSON.stringify(allData));
+
+  document.getElementById("resultBox").style.display = "block";
+
+  document.getElementById("surveyForm").reset();
+
+  loadData();
+});
+
+loadData();
+</script>
+
+</body>
+</html>
